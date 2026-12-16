@@ -1,0 +1,2029 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Place Mate – Campus Placement Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-900">
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect, useMemo } = React;
+
+      // Simple Lucide Icon Helper for Browser Standalone
+      const Icon = ({ name, className = "w-4 h-4" }) => {
+        const ref = React.useRef(null);
+        useEffect(() => {
+          if (ref.current && window.lucide) {
+            ref.current.innerHTML = `<i data-lucide="${name}" class="${className}"></i>`;
+            window.lucide.createIcons({ root: ref.current });
+          }
+        }, [name, className]);
+        return <span ref={ref} className="inline-flex items-center justify-center shrink-0" />;
+      };
+
+      const STORAGE_KEY = 'PLACE_MATE_STANDALONE_V1';
+
+      const INITIAL_STUDENTS = [
+        {
+          id: 'STU01',
+          rollNo: '202510116100051',
+          name: 'Arpit Tyagi',
+          branch: 'MCA',
+          section: 'Section A',
+          batch: '2025–2027',
+          email: 'arpit.tyagi@college.edu.in',
+          phone: '+91 98765 43210',
+          cgpa: 8.68,
+          tenthPercent: 91.4,
+          twelfthPercent: 88.2,
+          backlogs: 0,
+          verified: true,
+          skills: ['React.js', 'JavaScript', 'Java', 'Node.js', 'SQL', 'Tailwind CSS', 'Data Structures'],
+          github: 'https://github.com/arpit-tyagi-dev',
+          linkedin: 'https://linkedin.com/in/arpit-tyagi-mca',
+          about:
+            'Dedicated MCA scholar specializing in full-stack JavaScript ecosystems, scalable RESTful APIs, and algorithmic problem solving (400+ DSA problems solved).',
+          projects: [
+            {
+              id: 'PRJ1',
+              title: 'Place Mate – Campus Placement ERP',
+              tech: 'React.js, Tailwind CSS, Node.js, PostgreSQL',
+              desc: 'Built an automated placement management portal featuring CGPA eligibility filtering and multi-round interview tracking.'
+            },
+            {
+              id: 'PRJ2',
+              title: 'FinTrack – Real-Time Expense & UPI Analytics',
+              tech: 'Java, Spring Boot, MySQL, Chart.js',
+              desc: 'Developed a personal finance tracker with automated budget alerts and monthly expenditure insights.'
+            }
+          ],
+          status: 'Unplaced',
+          placedCompany: null,
+          packageLPA: null
+        },
+        {
+          id: 'STU02',
+          rollNo: '202510116100018',
+          name: 'Ananya Sharma',
+          branch: 'MCA',
+          section: 'Section A',
+          batch: '2025–2027',
+          email: 'ananya.sharma@college.edu.in',
+          phone: '+91 98112 33445',
+          cgpa: 9.15,
+          tenthPercent: 94.6,
+          twelfthPercent: 92.0,
+          backlogs: 0,
+          verified: true,
+          skills: ['Python', 'React.js', 'TypeScript', 'AWS', 'PostgreSQL', 'Docker'],
+          github: 'https://github.com/ananya-codes',
+          linkedin: 'https://linkedin.com/in/ananya-sharma',
+          about: 'Gold-medalist track MCA student focused on cloud-native backend engineering and distributed systems.',
+          projects: [
+            {
+              id: 'PRJ3',
+              title: 'CloudPulse Container Monitor',
+              tech: 'Python, Docker, FastAPI, React',
+              desc: 'Real-time microservice health telemetry dashboard with automated Slack alerts.'
+            }
+          ],
+          status: 'Placed',
+          placedCompany: 'Zomato',
+          packageLPA: 14.5
+        },
+        {
+          id: 'STU03',
+          rollNo: '202510116100034',
+          name: 'Rohan Verma',
+          branch: 'MCA',
+          section: 'Section B',
+          batch: '2025–2027',
+          email: 'rohan.verma@college.edu.in',
+          phone: '+91 99100 77889',
+          cgpa: 7.42,
+          tenthPercent: 83.0,
+          twelfthPercent: 80.5,
+          backlogs: 0,
+          verified: true,
+          skills: ['Java', 'Spring Boot', 'MySQL', 'HTML', 'CSS', 'JavaScript'],
+          github: 'https://github.com/rohanv-java',
+          linkedin: 'https://linkedin.com/in/rohan-verma',
+          about: 'Backend engineer proficient in Core Java, Spring Boot microservices, and relational database optimization.',
+          projects: [
+            {
+              id: 'PRJ4',
+              title: 'MediCare Hospital Appointment Portal',
+              tech: 'Java, Spring Boot, Thymeleaf, MySQL',
+              desc: 'Role-based outpatient scheduling and digital prescription management system.'
+            }
+          ],
+          status: 'Unplaced',
+          placedCompany: null,
+          packageLPA: null
+        },
+        {
+          id: 'STU04',
+          rollNo: '202210116100109',
+          name: 'Priya Nair',
+          branch: 'B.Tech CSE',
+          section: 'CSE-1',
+          batch: '2022–2026',
+          email: 'priya.nair@college.edu.in',
+          phone: '+91 97170 55432',
+          cgpa: 8.85,
+          tenthPercent: 95.0,
+          twelfthPercent: 91.2,
+          backlogs: 0,
+          verified: true,
+          skills: ['C++', 'React.js', 'Next.js', 'MongoDB', 'System Design'],
+          github: 'https://github.com/priyanair-cse',
+          linkedin: 'https://linkedin.com/in/priya-nair-cse',
+          about: 'Final-year B.Tech CSE undergraduate with strong algorithmic foundations and full-stack product experience.',
+          projects: [
+            {
+              id: 'PRJ5',
+              title: 'CodeCollab Live IDE',
+              tech: 'React, WebSockets, Node.js, Redis',
+              desc: 'Collaborative real-time code editor with multi-language execution sandbox.'
+            }
+          ],
+          status: 'Placed',
+          placedCompany: 'Deloitte USI',
+          packageLPA: 8.5
+        },
+        {
+          id: 'STU05',
+          rollNo: '202510116100062',
+          name: 'Vikramaditya Singh',
+          branch: 'MCA',
+          section: 'Section B',
+          batch: '2025–2027',
+          email: 'vikram.singh@college.edu.in',
+          phone: '+91 98201 66778',
+          cgpa: 6.45,
+          tenthPercent: 76.4,
+          twelfthPercent: 73.0,
+          backlogs: 1,
+          verified: false,
+          skills: ['HTML', 'CSS', 'JavaScript', 'PHP', 'MySQL'],
+          github: 'https://github.com/vikram-web',
+          linkedin: 'https://linkedin.com/in/vikram-singh',
+          about: 'Frontend developer passionate about responsive web interfaces and database management.',
+          projects: [
+            {
+              id: 'PRJ6',
+              title: 'Campus Event Hub',
+              tech: 'HTML, CSS, JavaScript, PHP',
+              desc: 'College fest registration and QR pass generation portal.'
+            }
+          ],
+          status: 'Unplaced',
+          placedCompany: null,
+          packageLPA: null
+        }
+      ];
+
+      const INITIAL_DRIVES = [
+        {
+          id: 'DRV01',
+          company: 'Zomato',
+          logoBg: 'bg-rose-600',
+          role: 'Software Development Engineer – Frontend (SDE-1)',
+          ctc: 14.5,
+          location: 'Gurugram (Hybrid)',
+          bond: 'No Service Bond',
+          minCgpa: 8.0,
+          maxBacklogs: 0,
+          allowedBranches: ['MCA', 'B.Tech CSE'],
+          requiredSkills: ['React.js', 'JavaScript', 'TypeScript', 'Data Structures'],
+          deadline: '2026-12-26',
+          driveDate: '2026-12-30',
+          status: 'Open',
+          description: 'Join Zomato Consumer Engineering to build high-throughput web interfaces, real-time order tracking modules, and responsive merchant dashboards.',
+          rounds: ['Online Machine Coding', 'Technical Interview I', 'Frontend Architecture Round', 'HR Round']
+        },
+        {
+          id: 'DRV02',
+          company: 'Infosys Specialist Programmer',
+          logoBg: 'bg-sky-600',
+          role: 'Specialist Programmer (SP)',
+          ctc: 9.5,
+          location: 'Bengaluru / Mysuru',
+          bond: '12 Months Service Agreement',
+          minCgpa: 7.8,
+          maxBacklogs: 0,
+          allowedBranches: ['MCA', 'B.Tech CSE', 'B.Tech IT'],
+          requiredSkills: ['Java', 'Python', 'Data Structures', 'Algorithms'],
+          deadline: '2026-12-24',
+          driveDate: '2026-12-28',
+          status: 'Open',
+          description: 'Work in Infosys Center for Emerging Technology Solutions on complex algorithmic engines, cloud microservices, and full-stack product accelerators.',
+          rounds: ['HackWithInfy Coding Test', 'Technical Deep-Dive Interview', 'HR Behavioral Round']
+        },
+        {
+          id: 'DRV03',
+          company: 'Deloitte USI',
+          logoBg: 'bg-emerald-700',
+          role: 'Associate Analyst – Technology Consulting',
+          ctc: 8.5,
+          location: 'Hyderabad / Gurugram / Bengaluru',
+          bond: 'No Service Bond',
+          minCgpa: 7.5,
+          maxBacklogs: 0,
+          allowedBranches: ['MCA', 'B.Tech CSE', 'B.Tech IT'],
+          requiredSkills: ['SQL', 'Java', 'React.js', 'Cloud Basics'],
+          deadline: '2026-12-22',
+          driveDate: '2026-12-25',
+          status: 'Open',
+          description: 'Collaborate with Fortune 500 technology teams on enterprise cloud modernization, digital engineering, and data platform delivery.',
+          rounds: ['Aptitude & Versant Assessment', 'Technical & Case Interview', 'Partner HR Discussion']
+        },
+        {
+          id: 'DRV04',
+          company: 'TCS Digital',
+          logoBg: 'bg-indigo-700',
+          role: 'Systems Engineer – Digital Cadre',
+          ctc: 7.0,
+          location: 'Pan India (Noida / Pune / Bengaluru)',
+          bond: '12 Months Service Agreement',
+          minCgpa: 7.0,
+          maxBacklogs: 0,
+          allowedBranches: ['MCA', 'B.Tech CSE', 'B.Tech IT', 'M.Sc CS'],
+          requiredSkills: ['Java', 'Python', 'SQL', 'JavaScript'],
+          deadline: '2026-12-29',
+          driveDate: '2027-01-04',
+          status: 'Open',
+          description: 'Architect next-generation digital solutions utilizing AI/ML workflows, full-stack frameworks, and agile DevOps pipelines.',
+          rounds: ['TCS NQT Coding Test', 'Technical Panel Interview', 'MR & HR Interview']
+        },
+        {
+          id: 'DRV05',
+          company: 'Wipro Turbo',
+          logoBg: 'bg-teal-700',
+          role: 'Project Engineer – Turbo Hiring',
+          ctc: 6.0,
+          location: 'Bengaluru / Hyderabad / Noida',
+          bond: '12 Months Service Agreement',
+          minCgpa: 6.5,
+          maxBacklogs: 1,
+          allowedBranches: ['MCA', 'B.Tech CSE', 'B.Tech IT'],
+          requiredSkills: ['Java', 'C++', 'SQL'],
+          deadline: '2026-12-31',
+          driveDate: '2027-01-07',
+          status: 'Open',
+          description: 'Fast-track engineering program offering hands-on full-stack training and immediate deployment on global digital transformation accounts.',
+          rounds: ['Online Aptitude & Coding', 'Business Discussion Round']
+        }
+      ];
+
+      const INITIAL_APPLICATIONS = [
+        {
+          id: 'APP01',
+          driveId: 'DRV03',
+          studentId: 'STU01',
+          appliedDate: '2026-12-12',
+          status: 'Technical Round',
+          interviewDate: '2026-12-21',
+          interviewTime: '11:00 AM',
+          interviewMode: 'Online (Microsoft Teams)',
+          meetingLink: 'https://teams.microsoft.com/l/meetup-join/deloitte-panel-04',
+          remarks: 'Cleared Aptitude & Versant test in top 10%. Prepare SQL joins and React state lifecycle.'
+        },
+        {
+          id: 'APP02',
+          driveId: 'DRV04',
+          studentId: 'STU01',
+          appliedDate: '2026-12-14',
+          status: 'Shortlisted',
+          interviewDate: '2026-12-24',
+          interviewTime: '02:30 PM',
+          interviewMode: 'Offline – MCA Lab 1',
+          meetingLink: 'Campus Placement Block, Room 204',
+          remarks: 'Resume & CGPA verified by TPO Cell. Hall ticket issued.'
+        },
+        {
+          id: 'APP03',
+          driveId: 'DRV01',
+          studentId: 'STU02',
+          appliedDate: '2026-12-06',
+          status: 'Selected',
+          interviewDate: '2026-12-14',
+          interviewTime: '10:30 AM',
+          interviewMode: 'Online (Google Meet)',
+          meetingLink: 'Completed',
+          remarks: 'Final Offer Letter released at 14.5 LPA!'
+        },
+        {
+          id: 'APP04',
+          driveId: 'DRV03',
+          studentId: 'STU04',
+          appliedDate: '2026-12-08',
+          status: 'Selected',
+          interviewDate: '2026-12-15',
+          interviewTime: '03:00 PM',
+          interviewMode: 'Offline – Seminar Hall',
+          meetingLink: 'Completed',
+          remarks: 'Selected for Associate Analyst role.'
+        }
+      ];
+
+      const INITIAL_NOTICES = [
+        {
+          id: 'NOT01',
+          title: 'Deloitte USI Technical Interview Schedule & Panel Allocation',
+          tag: 'Urgent',
+          pinned: true,
+          date: '16 Dec 2026',
+          author: 'Dr. R. K. Deshmukh (Chief TPO)',
+          content: 'Shortlisted MCA & B.Tech candidates for Deloitte USI must join the Microsoft Teams lobby 15 minutes prior to their allotted slot with college ID cards and updated single-page PDF resumes.'
+        },
+        {
+          id: 'NOT02',
+          title: 'Mandatory Academic Profile & CGPA Verification Deadline',
+          tag: 'Academic',
+          pinned: true,
+          date: '14 Dec 2026',
+          author: 'TPO Verification Desk',
+          content: 'Students whose CGPA or backlog count is marked "Unverified" must visit the Placement Cell with their latest semester marksheet before applying to Dream Category drives (10+ LPA).'
+        }
+      ];
+
+      const HIRING_STAGES = ['Applied', 'Shortlisted', 'Technical Round', 'HR Round', 'Selected', 'Rejected'];
+
+      const STAGE_BADGE_COLORS = {
+        Applied: 'bg-slate-100 text-slate-700 border-slate-200',
+        Shortlisted: 'bg-blue-50 text-blue-700 border-blue-200',
+        'Technical Round': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'HR Round': 'bg-amber-50 text-amber-700 border-amber-200',
+        Selected: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        Rejected: 'bg-rose-50 text-rose-700 border-rose-200'
+      };
+
+      function App() {
+        const loadInitialState = () => {
+          try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) return JSON.parse(saved);
+          } catch (err) {}
+          return null;
+        };
+
+        const persisted = useMemo(() => loadInitialState(), []);
+
+        const [isLoggedIn, setIsLoggedIn] = useState(persisted?.isLoggedIn ?? true);
+        const [role, setRole] = useState(persisted?.role ?? 'student');
+        const [activeStudentId, setActiveStudentId] = useState(persisted?.activeStudentId ?? 'STU01');
+        const [activeTab, setActiveTab] = useState('dashboard');
+
+        const [students, setStudents] = useState(persisted?.students ?? INITIAL_STUDENTS);
+        const [drives, setDrives] = useState(persisted?.drives ?? INITIAL_DRIVES);
+        const [applications, setApplications] = useState(persisted?.applications ?? INITIAL_APPLICATIONS);
+        const [notices, setNotices] = useState(persisted?.notices ?? INITIAL_NOTICES);
+        const [bookmarkedDriveIds, setBookmarkedDriveIds] = useState(persisted?.bookmarkedDriveIds ?? ['DRV01', 'DRV02']);
+
+        useEffect(() => {
+          try {
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ isLoggedIn, role, activeStudentId, students, drives, applications, notices, bookmarkedDriveIds })
+            );
+          } catch (err) {}
+        }, [isLoggedIn, role, activeStudentId, students, drives, applications, notices, bookmarkedDriveIds]);
+
+        const [toast, setToast] = useState(null);
+        const notify = (message, type = 'success') => setToast({ id: Date.now(), message, type });
+
+        useEffect(() => {
+          if (!toast) return;
+          const t = setTimeout(() => setToast(null), 3500);
+          return () => clearTimeout(t);
+        }, [toast]);
+
+        const currentStudent = useMemo(
+          () => students.find((s) => s.id === activeStudentId) || students[0],
+          [students, activeStudentId]
+        );
+
+        const [driveSearch, setDriveSearch] = useState('');
+        const [driveFilter, setDriveFilter] = useState('ALL');
+        const [adminDriveFilter, setAdminDriveFilter] = useState('ALL');
+        const [appDriveFilter, setAppDriveFilter] = useState('ALL');
+        const [appStageFilter, setAppStageFilter] = useState('ALL');
+        const [appSearch, setAppSearch] = useState('');
+        const [studentDirSearch, setStudentDirSearch] = useState('');
+        const [studentDirFilter, setStudentDirFilter] = useState('ALL');
+
+        const [selectedDriveModal, setSelectedDriveModal] = useState(null);
+        const [driveFormModal, setDriveFormModal] = useState(null);
+        const [scheduleModalApp, setScheduleModalApp] = useState(null);
+        const [inspectStudentModal, setInspectStudentModal] = useState(null);
+        const [resumePreviewModal, setResumePreviewModal] = useState(false);
+        const [offerLetterModalApp, setOfferLetterModalApp] = useState(null);
+        const [newNoticeModal, setNewNoticeModal] = useState(false);
+        const [newStudentModal, setNewStudentModal] = useState(false);
+
+        const [isEditingProfile, setIsEditingProfile] = useState(false);
+        const [profileDraft, setProfileDraft] = useState(currentStudent);
+        const [skillInput, setSkillInput] = useState('');
+        const [projectDraft, setProjectDraft] = useState({ title: '', tech: '', desc: '' });
+
+        useEffect(() => {
+          setProfileDraft(currentStudent);
+          setIsEditingProfile(false);
+        }, [currentStudent]);
+
+        const evaluateEligibility = (student, drive) => {
+          if (drive.status === 'Closed') return { eligible: false, reason: 'Drive Closed' };
+          if (!drive.allowedBranches.includes(student.branch)) {
+            return { eligible: false, reason: `Branch Restricted (${drive.allowedBranches.join(', ')})` };
+          }
+          if (Number(student.backlogs) > Number(drive.maxBacklogs)) {
+            return { eligible: false, reason: `Max ${drive.maxBacklogs} Backlogs Allowed` };
+          }
+          if (Number(student.cgpa) < Number(drive.minCgpa)) {
+            return { eligible: false, reason: `Min CGPA ${drive.minCgpa} Required (Yours: ${student.cgpa})` };
+          }
+          return { eligible: true, reason: 'Eligible to Apply' };
+        };
+
+        const handleApplyDrive = (drive) => {
+          if (applications.some((a) => a.driveId === drive.id && a.studentId === currentStudent.id)) {
+            notify('Already applied to this drive.', 'info');
+            return;
+          }
+          const elig = evaluateEligibility(currentStudent, drive);
+          if (!elig.eligible) {
+            notify(`Cannot Apply: ${elig.reason}`, 'error');
+            return;
+          }
+          const newApp = {
+            id: `APP${Date.now()}`,
+            driveId: drive.id,
+            studentId: currentStudent.id,
+            appliedDate: new Date().toISOString().split('T')[0],
+            status: 'Applied',
+            interviewDate: '',
+            interviewTime: '',
+            interviewMode: '',
+            meetingLink: '',
+            remarks: 'Application submitted via Place Mate Student Portal.'
+          };
+          setApplications((prev) => [newApp, ...prev]);
+          notify(`Applied to ${drive.company} (${drive.role})!`, 'success');
+        };
+
+        const handleWithdrawApplication = (appId, companyName) => {
+          setApplications((prev) => prev.filter((a) => a.id !== appId));
+          notify(`Application for ${companyName} withdrawn.`, 'info');
+        };
+
+        const toggleBookmarkDrive = (driveId) => {
+          setBookmarkedDriveIds((prev) => {
+            const exists = prev.includes(driveId);
+            const updated = exists ? prev.filter((id) => id !== driveId) : [...prev, driveId];
+            notify(exists ? 'Removed from saved drives.' : 'Drive bookmarked!', 'info');
+            return updated;
+          });
+        };
+
+        const handleSaveStudentProfile = (e) => {
+          e.preventDefault();
+          const validCgpa = Math.min(10, Math.max(0, parseFloat(profileDraft.cgpa) || 0));
+          const validBacklogs = Math.max(0, parseInt(profileDraft.backlogs, 10) || 0);
+          const updated = { ...profileDraft, cgpa: Number(validCgpa.toFixed(2)), backlogs: validBacklogs };
+          setStudents((prev) => prev.map((s) => (s.id === currentStudent.id ? updated : s)));
+          setIsEditingProfile(false);
+          notify('Profile updated & drive eligibility recalculated!', 'success');
+        };
+
+        const handleAddSkillTag = () => {
+          const clean = skillInput.trim();
+          if (!clean) return;
+          if (!profileDraft.skills.includes(clean)) {
+            setProfileDraft({ ...profileDraft, skills: [...profileDraft.skills, clean] });
+          }
+          setSkillInput('');
+        };
+
+        const handleAddProject = () => {
+          if (!projectDraft.title.trim()) {
+            notify('Enter project title first.', 'error');
+            return;
+          }
+          const newProj = {
+            id: `PRJ${Date.now()}`,
+            title: projectDraft.title.trim(),
+            tech: projectDraft.tech.trim() || 'React.js, Node.js',
+            desc: projectDraft.desc.trim() || 'Full-stack academic software engineering project.'
+          };
+          setProfileDraft({ ...profileDraft, projects: [...(profileDraft.projects || []), newProj] });
+          setProjectDraft({ title: '', tech: '', desc: '' });
+          notify('Project added to profile draft!', 'info');
+        };
+
+        const handleSaveDriveForm = (formData) => {
+          if (driveFormModal.mode === 'create') {
+            const palette = ['bg-indigo-600', 'bg-blue-600', 'bg-emerald-600', 'bg-violet-600', 'bg-rose-600'];
+            const newDrive = {
+              ...formData,
+              id: `DRV${Date.now()}`,
+              logoBg: palette[drives.length % palette.length],
+              ctc: parseFloat(formData.ctc) || 6.5,
+              minCgpa: parseFloat(formData.minCgpa) || 6.5,
+              maxBacklogs: parseInt(formData.maxBacklogs, 10) || 0
+            };
+            setDrives((prev) => [newDrive, ...prev]);
+            notify(`New placement drive for ${newDrive.company} published!`, 'success');
+          } else {
+            setDrives((prev) =>
+              prev.map((d) =>
+                d.id === driveFormModal.drive.id
+                  ? {
+                      ...d,
+                      ...formData,
+                      ctc: parseFloat(formData.ctc) || d.ctc,
+                      minCgpa: parseFloat(formData.minCgpa) || 0,
+                      maxBacklogs: parseInt(formData.maxBacklogs, 10) || 0
+                    }
+                  : d
+              )
+            );
+            notify(`Drive details updated for ${formData.company}.`, 'success');
+          }
+          setDriveFormModal(null);
+        };
+
+        const handleToggleDriveStatus = (drive) => {
+          const nextStatus = drive.status === 'Open' ? 'Closed' : 'Open';
+          setDrives((prev) => prev.map((d) => (d.id === drive.id ? { ...d, status: nextStatus } : d)));
+          notify(`${drive.company} drive marked as ${nextStatus}.`, 'info');
+        };
+
+        const handleDeleteDrive = (drive) => {
+          setDrives((prev) => prev.filter((d) => d.id !== drive.id));
+          setApplications((prev) => prev.filter((a) => a.driveId !== drive.id));
+          notify(`Deleted ${drive.company} drive.`, 'info');
+        };
+
+        const handleStageChange = (appId, nextStage) => {
+          const targetApp = applications.find((a) => a.id === appId);
+          const targetDrive = drives.find((d) => d.id === targetApp?.driveId);
+
+          setApplications((prev) =>
+            prev.map((app) =>
+              app.id === appId
+                ? {
+                    ...app,
+                    status: nextStage,
+                    remarks:
+                      nextStage === 'Selected'
+                        ? `Congratulations! Selected for ${targetDrive?.role} at ${targetDrive?.ctc} LPA.`
+                        : nextStage === 'Rejected'
+                        ? 'Did not clear current evaluation round.'
+                        : `Promoted to ${nextStage} by TPO Panel.`
+                  }
+                : app
+            )
+          );
+
+          if (nextStage === 'Selected' && targetApp && targetDrive) {
+            setStudents((prev) =>
+              prev.map((st) =>
+                st.id === targetApp.studentId
+                  ? { ...st, status: 'Placed', placedCompany: targetDrive.company, packageLPA: targetDrive.ctc }
+                  : st
+              )
+            );
+          }
+
+          notify(`Candidate status updated to "${nextStage}"`, 'success');
+        };
+
+        const handleSaveInterviewSchedule = (e) => {
+          e.preventDefault();
+          if (!scheduleModalApp) return;
+          setApplications((prev) =>
+            prev.map((app) =>
+              app.id === scheduleModalApp.id
+                ? {
+                    ...app,
+                    status: app.status === 'Applied' ? 'Shortlisted' : app.status,
+                    interviewDate: scheduleModalApp.interviewDate,
+                    interviewTime: scheduleModalApp.interviewTime,
+                    interviewMode: scheduleModalApp.interviewMode,
+                    meetingLink: scheduleModalApp.meetingLink,
+                    remarks: scheduleModalApp.remarks || app.remarks
+                  }
+                : app
+            )
+          );
+          notify('Interview schedule synced to Student Portal!', 'success');
+          setScheduleModalApp(null);
+        };
+
+        const handleExportCSV = (rowsToExport) => {
+          const headers = ['Application ID', 'Roll No', 'Name', 'Branch', 'CGPA', 'Company', 'Role', 'CTC', 'Stage', 'Interview Date'];
+          const csvRows = [
+            headers.join(','),
+            ...rowsToExport.map((row) =>
+              [
+                row.id,
+                `"${row.student.rollNo}"`,
+                `"${row.student.name}"`,
+                `"${row.student.branch}"`,
+                row.student.cgpa,
+                `"${row.drive.company}"`,
+                `"${row.drive.role}"`,
+                row.drive.ctc,
+                `"${row.status}"`,
+                `"${row.interviewDate || 'TBD'}"`
+              ].join(',')
+            )
+          ];
+          const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.setAttribute('download', `PlaceMate_Applicants_${new Date().toISOString().split('T')[0]}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+          notify(`Exported ${rowsToExport.length} candidate records to CSV!`, 'success');
+        };
+
+        const handleToggleStudentVerified = (studentId) => {
+          setStudents((prev) => prev.map((st) => (st.id === studentId ? { ...st, verified: !st.verified } : st)));
+          notify('Student verification status toggled.', 'info');
+        };
+
+        const handleAddStudentRecord = (newSt) => {
+          const created = {
+            ...newSt,
+            id: `STU${Date.now()}`,
+            cgpa: parseFloat(newSt.cgpa) || 7.5,
+            tenthPercent: 88.0,
+            twelfthPercent: 85.0,
+            backlogs: parseInt(newSt.backlogs, 10) || 0,
+            verified: true,
+            skills: newSt.skills.split(',').map((s) => s.trim()).filter(Boolean),
+            projects: [],
+            status: 'Unplaced',
+            placedCompany: null,
+            packageLPA: null
+          };
+          setStudents((prev) => [created, ...prev]);
+          setNewStudentModal(false);
+          notify(`Added student ${created.name} (${created.rollNo})!`, 'success');
+        };
+
+        const handleCreateNotice = (noticeData) => {
+          const created = {
+            id: `NOT${Date.now()}`,
+            ...noticeData,
+            date: '16 Dec 2026',
+            author: 'Dr. R. K. Deshmukh (Chief TPO)'
+          };
+          setNotices((prev) => [created, ...prev]);
+          setNewNoticeModal(false);
+          notify('Official placement circular published!', 'success');
+        };
+
+        const handleTogglePinNotice = (id) => {
+          setNotices((prev) => prev.map((n) => (n.id === id ? { ...n, pinned: !n.pinned } : n)));
+        };
+
+        const handleDeleteNotice = (id) => {
+          setNotices((prev) => prev.filter((n) => n.id !== id));
+          notify('Notice removed.', 'info');
+        };
+
+        const handleResetDemoData = () => {
+          localStorage.removeItem(STORAGE_KEY);
+          setStudents(INITIAL_STUDENTS);
+          setDrives(INITIAL_DRIVES);
+          setApplications(INITIAL_APPLICATIONS);
+          setNotices(INITIAL_NOTICES);
+          setBookmarkedDriveIds(['DRV01', 'DRV02']);
+          setActiveStudentId('STU01');
+          notify('All demo data reset to defaults!', 'info');
+        };
+
+        const studentAppsEnriched = useMemo(() => {
+          return applications
+            .filter((app) => app.studentId === currentStudent.id)
+            .map((app) => ({ ...app, drive: drives.find((d) => d.id === app.driveId) }))
+            .filter((item) => item.drive);
+        }, [applications, currentStudent.id, drives]);
+
+        const studentStats = useMemo(() => {
+          const eligibleDrivesCount = drives.filter((d) => evaluateEligibility(currentStudent, d).eligible).length;
+          const interviewsCount = studentAppsEnriched.filter((a) => a.interviewDate && a.status !== 'Rejected').length;
+          const offersCount = studentAppsEnriched.filter((a) => a.status === 'Selected').length;
+          return { eligibleDrivesCount, appliedCount: studentAppsEnriched.length, interviewsCount, offersCount };
+        }, [drives, currentStudent, studentAppsEnriched]);
+
+        const filteredStudentDrives = useMemo(() => {
+          return drives.filter((d) => {
+            const q = driveSearch.toLowerCase();
+            const matchesQuery =
+              d.company.toLowerCase().includes(q) ||
+              d.role.toLowerCase().includes(q) ||
+              d.location.toLowerCase().includes(q) ||
+              d.requiredSkills.some((sk) => sk.toLowerCase().includes(q));
+            if (!matchesQuery) return false;
+            if (driveFilter === 'ELIGIBLE') return evaluateEligibility(currentStudent, d).eligible;
+            if (driveFilter === 'APPLIED')
+              return applications.some((a) => a.driveId === d.id && a.studentId === currentStudent.id);
+            if (driveFilter === 'BOOKMARKED') return bookmarkedDriveIds.includes(d.id);
+            return true;
+          });
+        }, [drives, driveSearch, driveFilter, currentStudent, applications, bookmarkedDriveIds]);
+
+        const adminAnalytics = useMemo(() => {
+          const totalStudents = students.length;
+          const placedList = students.filter((s) => s.status === 'Placed');
+          const placementRate = totalStudents ? Math.round((placedList.length / totalStudents) * 100) : 0;
+          const packages = placedList.map((s) => Number(s.packageLPA) || 0);
+          const highestCtc = packages.length ? Math.max(...packages) : 14.5;
+          const avgCtc = packages.length
+            ? (packages.reduce((acc, v) => acc + v, 0) / packages.length).toFixed(2)
+            : '9.83';
+          const openDrives = drives.filter((d) => d.status === 'Open').length;
+
+          const branches = ['MCA', 'B.Tech CSE'];
+          const branchBreakdown = branches.map((br) => {
+            const total = students.filter((s) => s.branch === br).length;
+            const placed = students.filter((s) => s.branch === br && s.status === 'Placed').length;
+            return { branch: br, total, placed, pct: total ? Math.round((placed / total) * 100) : 0 };
+          });
+
+          const companyMap = {};
+          placedList.forEach((st) => {
+            if (st.placedCompany) companyMap[st.placedCompany] = (companyMap[st.placedCompany] || 0) + 1;
+          });
+
+          return {
+            totalStudents,
+            placedCount: placedList.length,
+            placementRate,
+            highestCtc,
+            avgCtc,
+            openDrives,
+            branchBreakdown,
+            companyOffers: Object.entries(companyMap)
+          };
+        }, [students, drives]);
+
+        const enrichedAllApplications = useMemo(() => {
+          return applications
+            .map((app) => ({
+              ...app,
+              student: students.find((s) => s.id === app.studentId),
+              drive: drives.find((d) => d.id === app.driveId)
+            }))
+            .filter((item) => item.student && item.drive)
+            .filter((item) => {
+              if (appDriveFilter !== 'ALL' && item.driveId !== appDriveFilter) return false;
+              if (appStageFilter !== 'ALL' && item.status !== appStageFilter) return false;
+              if (appSearch.trim()) {
+                const q = appSearch.toLowerCase();
+                return (
+                  item.student.name.toLowerCase().includes(q) ||
+                  item.student.rollNo.toLowerCase().includes(q) ||
+                  item.drive.company.toLowerCase().includes(q)
+                );
+              }
+              return true;
+            });
+        }, [applications, students, drives, appDriveFilter, appStageFilter, appSearch]);
+
+        const sortedNotices = useMemo(() => [...notices].sort((a, b) => Number(b.pinned) - Number(a.pinned)), [notices]);
+
+        if (!isLoggedIn) {
+          return (
+            <div className="min-h-screen bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 flex items-center justify-center p-4">
+              <div className="max-w-4xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-2">
+                <div className="bg-gradient-to-br from-indigo-600 to-blue-700 p-8 sm:p-10 text-white flex flex-col justify-between">
+                  <div>
+                    <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center mb-6">
+                      <Icon name="graduation-cap" className="w-7 h-7 text-white" />
+                    </div>
+                    <h1 className="text-3xl font-extrabold tracking-tight">Place Mate</h1>
+                    <p className="text-indigo-100 text-sm mt-1 font-medium">Campus Training & Placement Management ERP</p>
+                    <p className="text-indigo-100/90 text-sm mt-6 leading-relaxed">
+                      Unified recruitment platform connecting graduating MCA & B.Tech students with top campus recruiters and the Training & Placement Cell.
+                    </p>
+                  </div>
+                  <div className="space-y-2 pt-8 border-t border-white/15 text-xs text-indigo-100">
+                    <div>✓ Automated CGPA & Active Backlog Eligibility Engine</div>
+                    <div>✓ Live Multi-Round Interview & Offer Letter Tracking</div>
+                    <div>✓ Full TPO Drive CRUD, Shortlist CSV & Analytics</div>
+                  </div>
+                </div>
+
+                <div className="p-8 sm:p-10 flex flex-col justify-center space-y-6">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-indigo-600">Single Sign-On Gateway</span>
+                    <h2 className="text-2xl font-bold text-slate-900 mt-1">Select Portal Access</h2>
+                  </div>
+
+                  <div className="p-4 rounded-2xl border-2 border-slate-200 hover:border-indigo-500 transition space-y-3 bg-slate-50/60">
+                    <h3 className="font-bold text-sm text-slate-900">Student Portal Login</h3>
+                    <select
+                      value={activeStudentId}
+                      onChange={(e) => setActiveStudentId(e.target.value)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-800"
+                    >
+                      {students.map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name} ({st.rollNo}) • {st.branch} • CGPA {st.cgpa}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      onClick={() => {
+                        setRole('student');
+                        setActiveTab('dashboard');
+                        setIsLoggedIn(true);
+                        notify(`Signed in as ${currentStudent.name}`, 'success');
+                      }}
+                      className="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl transition"
+                    >
+                      Enter Student Portal →
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-900 transition space-y-3 bg-slate-50/60">
+                    <div>
+                      <h3 className="font-bold text-sm text-slate-900">TPO Admin Portal</h3>
+                      <p className="text-[11px] text-slate-500">Dr. R. K. Deshmukh • Training & Placement Officer</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setRole('admin');
+                        setActiveTab('dashboard');
+                        setIsLoggedIn(true);
+                        notify('Signed in to TPO Admin Command Center', 'success');
+                      }}
+                      className="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl transition"
+                    >
+                      Enter TPO Admin Portal →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        }
+
+        const navigationMenu =
+          role === 'student'
+            ? [
+                { id: 'dashboard', label: 'Dashboard', icon: 'layers' },
+                { id: 'drives', label: 'Placement Drives', icon: 'briefcase', count: drives.length },
+                { id: 'applications', label: 'My Applications', icon: 'check-circle-2', count: studentAppsEnriched.length },
+                { id: 'profile', label: 'Profile & Resume', icon: 'file-text' },
+                { id: 'notices', label: 'Notices & Circulars', icon: 'bell', count: notices.length }
+              ]
+            : [
+                { id: 'dashboard', label: 'Admin Analytics', icon: 'trending-up' },
+                { id: 'drives', label: 'Manage Drives', icon: 'briefcase', count: drives.length },
+                { id: 'applicants', label: 'Applicant Pipeline', icon: 'check-square', count: applications.length },
+                { id: 'students', label: 'Student Directory', icon: 'users', count: students.length },
+                { id: 'notices', label: 'Notice Board', icon: 'bell', count: notices.length }
+              ];
+
+        return (
+          <div className="min-h-screen bg-slate-50 text-slate-900 font-sans flex flex-col">
+            {toast && (
+              <div className="fixed bottom-5 right-5 z-50">
+                <div
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl shadow-xl border text-xs sm:text-sm font-semibold ${
+                    toast.type === 'error'
+                      ? 'bg-rose-600 text-white border-rose-500'
+                      : toast.type === 'info'
+                      ? 'bg-slate-900 text-white border-slate-700'
+                      : 'bg-indigo-600 text-white border-indigo-500'
+                  }`}
+                >
+                  <span>{toast.message}</span>
+                </div>
+              </div>
+            )}
+
+            {/* TOP NAVBAR */}
+            <header className="sticky top-0 z-30 bg-white border-b border-slate-200 shadow-sm">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 flex items-center justify-center text-white shadow-sm">
+                    <Icon name="graduation-cap" className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900">Place Mate</span>
+                      <span className="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">
+                        Placement ERP
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 hidden sm:block">Training & Placement Cell • Batch 2026–27</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 sm:gap-3">
+                  {role === 'student' && (
+                    <div className="hidden md:flex items-center gap-1.5 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1">
+                      <span className="text-[11px] font-semibold text-slate-400">Student:</span>
+                      <select
+                        value={activeStudentId}
+                        onChange={(e) => setActiveStudentId(e.target.value)}
+                        className="bg-transparent text-xs font-bold text-indigo-700 focus:outline-none cursor-pointer"
+                      >
+                        {students.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.name} ({s.branch} • {s.cgpa})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  <div className="bg-slate-100 p-1 rounded-xl border border-slate-200 flex items-center">
+                    <button
+                      onClick={() => {
+                        setRole('student');
+                        setActiveTab('dashboard');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        role === 'student' ? 'bg-white text-indigo-700 shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon name="user-check" className="w-3.5 h-3.5" />
+                      <span>Student</span>
+                    </button>
+                    <button
+                      onClick={() => {
+                        setRole('admin');
+                        setActiveTab('dashboard');
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                        role === 'admin' ? 'bg-slate-900 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon name="shield-check" className="w-3.5 h-3.5" />
+                      <span>TPO Admin</span>
+                    </button>
+                  </div>
+
+                  <button
+                    onClick={handleResetDemoData}
+                    title="Reset Demo Data"
+                    className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100"
+                  >
+                    <Icon name="rotate-ccw" className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setIsLoggedIn(false)}
+                    title="Login Gateway"
+                    className="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-rose-50 hover:text-rose-600"
+                  >
+                    <Icon name="log-out" className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            {/* MAIN SHELL */}
+            <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col lg:flex-row gap-6">
+              <aside className="flex flex-col lg:w-64 shrink-0 gap-4">
+                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className={`w-10 h-10 rounded-xl font-bold text-sm flex items-center justify-center text-white shrink-0 ${
+                        role === 'student' ? 'bg-indigo-600' : 'bg-slate-900'
+                      }`}
+                    >
+                      {role === 'student'
+                        ? currentStudent.name.split(' ').map((n) => n[0]).join('')
+                        : 'TPO'}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-slate-900 truncate">
+                        {role === 'student' ? currentStudent.name : 'Dr. R. K. Deshmukh'}
+                      </p>
+                      <p className="text-[11px] text-slate-500 truncate">
+                        {role === 'student' ? currentStudent.rollNo : 'Chief Placement Officer'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white rounded-2xl border border-slate-200 p-2.5 shadow-sm">
+                  <nav className="flex lg:flex-col gap-1 overflow-x-auto">
+                    {navigationMenu.map((item) => {
+                      const active = activeTab === item.id;
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => setActiveTab(item.id)}
+                          className={`flex items-center justify-between px-3 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
+                            active
+                              ? role === 'admin'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'bg-indigo-600 text-white shadow-sm'
+                              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                          }`}
+                        >
+                          <span className="flex items-center gap-2">
+                            <Icon name={item.icon} className="w-4 h-4" />
+                            {item.label}
+                          </span>
+                          {item.count !== undefined && (
+                            <span
+                              className={`ml-2 text-xs px-2 py-0.5 rounded-full font-bold ${
+                                active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                              }`}
+                            >
+                              {item.count}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+              </aside>
+
+              {/* WORKSPACE */}
+              <main className="flex-1 min-w-0 space-y-6">
+                {/* STUDENT DASHBOARD */}
+                {role === 'student' && activeTab === 'dashboard' && (
+                  <>
+                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-5">
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">{currentStudent.name}</h1>
+                          <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            {currentStudent.verified ? '✓ TPO Verified' : 'Pending Verification'}
+                          </span>
+                          {currentStudent.status === 'Placed' && (
+                            <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-600 text-white">
+                              Placed @ {currentStudent.placedCompany} ({currentStudent.packageLPA} LPA)
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-sm text-slate-600 mt-1">
+                          {currentStudent.branch} ({currentStudent.section}) • Roll No: {currentStudent.rollNo}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-3">
+                        <div className="px-4 py-2 rounded-xl bg-indigo-50 border border-indigo-100 text-center">
+                          <p className="text-[10px] font-bold uppercase text-indigo-600">CGPA</p>
+                          <p className="text-lg font-extrabold text-indigo-950">{currentStudent.cgpa}</p>
+                        </div>
+                        <div className="px-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                          <p className="text-[10px] font-bold uppercase text-slate-500">Backlogs</p>
+                          <p className="text-lg font-extrabold text-slate-800">{currentStudent.backlogs}</p>
+                        </div>
+                        <button
+                          onClick={() => setResumePreviewModal(true)}
+                          className="px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                        >
+                          View Resume
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                      <div
+                        onClick={() => {
+                          setDriveFilter('ELIGIBLE');
+                          setActiveTab('drives');
+                        }}
+                        className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 cursor-pointer"
+                      >
+                        <p className="text-xs font-bold uppercase text-slate-500">Eligible Drives</p>
+                        <p className="text-2xl font-extrabold text-slate-900 mt-1">
+                          {studentStats.eligibleDrivesCount} / {drives.length}
+                        </p>
+                        <p className="text-xs text-indigo-600 font-semibold mt-1">Explore drives →</p>
+                      </div>
+                      <div
+                        onClick={() => setActiveTab('applications')}
+                        className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-indigo-300 cursor-pointer"
+                      >
+                        <p className="text-xs font-bold uppercase text-slate-500">Applications</p>
+                        <p className="text-2xl font-extrabold text-slate-900 mt-1">{studentStats.appliedCount}</p>
+                        <p className="text-xs text-slate-500 mt-1">Submitted this season</p>
+                      </div>
+                      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p className="text-xs font-bold uppercase text-slate-500">Interviews Scheduled</p>
+                        <p className="text-2xl font-extrabold text-slate-900 mt-1">{studentStats.interviewsCount}</p>
+                        <p className="text-xs text-amber-600 font-semibold mt-1">Active schedule</p>
+                      </div>
+                      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                        <p className="text-xs font-bold uppercase text-slate-500">Offers Received</p>
+                        <p className="text-2xl font-extrabold text-emerald-700 mt-1">{studentStats.offersCount}</p>
+                        <p className="text-xs text-slate-500 mt-1">
+                          {currentStudent.placedCompany ? currentStudent.placedCompany : 'In pipeline'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                      <h2 className="text-base font-bold text-slate-900">My Applications & Interview Schedule</h2>
+                      {studentAppsEnriched.map((app) => (
+                        <div
+                          key={app.id}
+                          className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        >
+                          <div>
+                            <span className="font-bold text-sm text-slate-900">{app.drive.company}</span>
+                            <span className="text-xs font-bold text-indigo-700 ml-2">({app.drive.ctc} LPA)</span>
+                            <p className="text-xs text-slate-600">{app.drive.role}</p>
+                            {app.interviewDate && (
+                              <p className="text-xs font-semibold text-indigo-800 mt-1">
+                                📅 Interview: {app.interviewDate} at {app.interviewTime} ({app.interviewMode})
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className={`px-3 py-1 rounded-full text-xs font-bold border ${STAGE_BADGE_COLORS[app.status]}`}>
+                              {app.status}
+                            </span>
+                            {app.status === 'Selected' && (
+                              <button
+                                onClick={() => setOfferLetterModalApp(app)}
+                                className="text-xs font-bold text-emerald-700 underline"
+                              >
+                                Offer Letter
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </>
+                )}
+
+                {/* STUDENT DRIVES */}
+                {role === 'student' && activeTab === 'drives' && (
+                  <div className="space-y-5">
+                    <h1 className="text-2xl font-extrabold text-slate-900">Campus Placement Drives</h1>
+                    <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 justify-between">
+                      <input
+                        type="text"
+                        placeholder="Search company, role, or skill..."
+                        value={driveSearch}
+                        onChange={(e) => setDriveSearch(e.target.value)}
+                        className="flex-1 px-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"
+                      />
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { id: 'ALL', label: `All (${drives.length})` },
+                          { id: 'ELIGIBLE', label: 'Eligible Only' },
+                          { id: 'APPLIED', label: 'Applied' },
+                          { id: 'BOOKMARKED', label: `Saved (${bookmarkedDriveIds.length})` }
+                        ].map((tab) => (
+                          <button
+                            key={tab.id}
+                            onClick={() => setDriveFilter(tab.id)}
+                            className={`px-3.5 py-2 rounded-xl text-xs font-bold ${
+                              driveFilter === tab.id ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      {filteredStudentDrives.map((drive) => {
+                        const elig = evaluateEligibility(currentStudent, drive);
+                        const appliedApp = applications.find(
+                          (a) => a.driveId === drive.id && a.studentId === currentStudent.id
+                        );
+                        const isBookmarked = bookmarkedDriveIds.includes(drive.id);
+
+                        return (
+                          <div key={drive.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between gap-4">
+                            <div>
+                              <div className="flex items-start justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                  <div className={`w-11 h-11 rounded-xl ${drive.logoBg} text-white font-extrabold flex items-center justify-center`}>
+                                    {drive.company[0]}
+                                  </div>
+                                  <div>
+                                    <h3 className="font-extrabold text-base text-slate-900">{drive.company}</h3>
+                                    <p className="text-xs text-slate-600">{drive.role}</p>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <span className="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 font-extrabold text-xs">
+                                    {drive.ctc} LPA
+                                  </span>
+                                  <button
+                                    onClick={() => toggleBookmarkDrive(drive.id)}
+                                    className="p-1.5 rounded-lg border border-slate-200 text-xs font-bold"
+                                  >
+                                    {isBookmarked ? '★' : '☆'}
+                                  </button>
+                                </div>
+                              </div>
+
+                              <div className="mt-3 text-xs text-slate-600 bg-slate-50 p-3 rounded-xl space-y-1">
+                                <div>📍 {drive.location} • Deadline: {drive.deadline}</div>
+                                <div>🎓 Min CGPA: <strong>{drive.minCgpa}</strong> • Max Backlogs: <strong>{drive.maxBacklogs}</strong></div>
+                                <div>📚 Branches: {drive.allowedBranches.join(', ')}</div>
+                              </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                              <button
+                                onClick={() => setSelectedDriveModal(drive)}
+                                className="text-xs font-bold text-slate-600 hover:text-indigo-600"
+                              >
+                                View JD & Rounds →
+                              </button>
+
+                              {appliedApp ? (
+                                <div className="flex items-center gap-2">
+                                  <span className={`px-3 py-1 rounded-xl text-xs font-bold border ${STAGE_BADGE_COLORS[appliedApp.status]}`}>
+                                    ✓ {appliedApp.status}
+                                  </span>
+                                  {appliedApp.status === 'Applied' && (
+                                    <button
+                                      onClick={() => handleWithdrawApplication(appliedApp.id, drive.company)}
+                                      className="px-2.5 py-1 rounded-xl text-xs font-bold text-rose-600 border border-rose-200"
+                                    >
+                                      Withdraw
+                                    </button>
+                                  )}
+                                </div>
+                              ) : elig.eligible ? (
+                                <button
+                                  onClick={() => handleApplyDrive(drive)}
+                                  className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                                >
+                                  Apply Now
+                                </button>
+                              ) : (
+                                <span className="px-3 py-1 bg-rose-50 text-rose-700 border border-rose-200 rounded-xl text-[11px] font-bold">
+                                  {elig.reason}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* STUDENT APPLICATIONS */}
+                {role === 'student' && activeTab === 'applications' && (
+                  <div className="space-y-4">
+                    <h1 className="text-2xl font-extrabold text-slate-900">My Applications & Interview Tracker</h1>
+                    {studentAppsEnriched.map((app) => {
+                      const pipelineSteps = ['Applied', 'Shortlisted', 'Technical Round', 'HR Round', 'Selected'];
+                      const activeStepIdx = pipelineSteps.indexOf(app.status);
+                      return (
+                        <div key={app.id} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                              <h3 className="font-extrabold text-lg">{app.drive.company}</h3>
+                              <p className="text-xs text-slate-600">{app.drive.role} • {app.drive.ctc} LPA</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <span className={`px-3 py-1 rounded-full text-xs font-bold border ${STAGE_BADGE_COLORS[app.status]}`}>
+                                {app.status}
+                              </span>
+                              {app.status === 'Selected' && (
+                                <button
+                                  onClick={() => setOfferLetterModalApp(app)}
+                                  className="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-xl"
+                                >
+                                  Offer Letter
+                                </button>
+                              )}
+                            </div>
+                          </div>
+
+                          {app.status !== 'Rejected' && (
+                            <div className="grid grid-cols-5 gap-2">
+                              {pipelineSteps.map((step, i) => (
+                                <div key={step}>
+                                  <div className={`h-2 rounded-full ${i <= activeStepIdx ? 'bg-indigo-600' : 'bg-slate-200'}`} />
+                                  <p className={`text-[11px] font-bold mt-1 ${i <= activeStepIdx ? 'text-indigo-700' : 'text-slate-400'}`}>
+                                    {step}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+
+                          {app.interviewDate && (
+                            <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900">
+                              <strong>Interview Slot:</strong> {app.interviewDate} at {app.interviewTime} ({app.interviewMode}) — {app.meetingLink}
+                            </div>
+                          )}
+                          <p className="text-xs text-slate-600"><strong>Remarks:</strong> {app.remarks}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {/* STUDENT PROFILE */}
+                {role === 'student' && activeTab === 'profile' && (
+                  <div className="space-y-5">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h1 className="text-2xl font-extrabold text-slate-900">Profile & Dynamic Resume Builder</h1>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => setResumePreviewModal(true)}
+                          className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl"
+                        >
+                          Preview & Print Resume
+                        </button>
+                        <button
+                          onClick={() => setIsEditingProfile(!isEditingProfile)}
+                          className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                        >
+                          {isEditingProfile ? 'Cancel' : 'Edit CGPA / Skills'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {isEditingProfile ? (
+                      <form onSubmit={handleSaveStudentProfile} className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                          <div>
+                            <label className="block text-xs font-bold mb-1">Full Name</label>
+                            <input
+                              type="text"
+                              value={profileDraft.name}
+                              onChange={(e) => setProfileDraft({ ...profileDraft, name: e.target.value })}
+                              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold text-indigo-700 mb-1">CGPA (Auto-updates eligibility)</label>
+                            <input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              max="10"
+                              value={profileDraft.cgpa}
+                              onChange={(e) => setProfileDraft({ ...profileDraft, cgpa: e.target.value })}
+                              className="w-full px-3 py-2 border-2 border-indigo-300 rounded-xl text-sm font-bold"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-xs font-bold mb-1">Active Backlogs</label>
+                            <input
+                              type="number"
+                              min="0"
+                              max="10"
+                              value={profileDraft.backlogs}
+                              onChange={(e) => setProfileDraft({ ...profileDraft, backlogs: e.target.value })}
+                              className="w-full px-3 py-2 border border-slate-300 rounded-xl text-sm font-bold"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold mb-1">Skills</label>
+                          <div className="flex flex-wrap gap-2 mb-2">
+                            {profileDraft.skills.map((sk) => (
+                              <span key={sk} className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+                                {sk}{' '}
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setProfileDraft({ ...profileDraft, skills: profileDraft.skills.filter((s) => s !== sk) })
+                                  }
+                                >
+                                  ×
+                                </button>
+                              </span>
+                            ))}
+                          </div>
+                          <div className="flex gap-2 max-w-sm">
+                            <input
+                              type="text"
+                              placeholder="New skill..."
+                              value={skillInput}
+                              onChange={(e) => setSkillInput(e.target.value)}
+                              className="flex-1 px-3 py-2 border border-slate-300 rounded-xl text-xs"
+                            />
+                            <button type="button" onClick={handleAddSkillTag} className="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">
+                              Add
+                            </button>
+                          </div>
+                        </div>
+
+                        <button type="submit" className="px-5 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl">
+                          Save Profile & Recalculate Eligibility
+                        </button>
+                      </form>
+                    ) : (
+                      <div className="bg-white p-6 rounded-2xl border border-slate-200 space-y-4">
+                        <h2 className="text-xl font-extrabold">{currentStudent.name} ({currentStudent.rollNo})</h2>
+                        <p className="text-sm text-slate-600">
+                          {currentStudent.branch} • CGPA: <strong>{currentStudent.cgpa}</strong> • Backlogs: <strong>{currentStudent.backlogs}</strong>
+                        </p>
+                        <p className="text-sm text-slate-700">{currentStudent.about}</p>
+                        <div className="flex flex-wrap gap-2">
+                          {currentStudent.skills.map((sk) => (
+                            <span key={sk} className="px-3 py-1 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">
+                              {sk}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* ADMIN ANALYTICS */}
+                {role === 'admin' && activeTab === 'dashboard' && (
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <h1 className="text-2xl font-extrabold text-slate-900">TPO Admin Command Center</h1>
+                      <button
+                        onClick={() =>
+                          setDriveFormModal({
+                            mode: 'create',
+                            drive: {
+                              company: '',
+                              role: '',
+                              ctc: '8.0',
+                              location: 'Bengaluru / Hybrid',
+                              bond: 'No Service Bond',
+                              minCgpa: '7.0',
+                              maxBacklogs: '0',
+                              allowedBranches: ['MCA', 'B.Tech CSE'],
+                              requiredSkills: ['Java', 'React.js', 'SQL'],
+                              deadline: '2027-01-15',
+                              driveDate: '2027-01-20',
+                              status: 'Open',
+                              description: 'Campus recruitment drive.',
+                              rounds: ['Coding Test', 'Technical Interview', 'HR Round']
+                            }
+                          })
+                        }
+                        className="px-4 py-2.5 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        + Post New Drive
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p className="text-xs font-bold uppercase text-slate-500">Registered Students</p>
+                        <p className="text-2xl font-extrabold mt-1">{adminAnalytics.totalStudents}</p>
+                      </div>
+                      <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p className="text-xs font-bold uppercase text-slate-500">Placed Students</p>
+                        <p className="text-2xl font-extrabold text-emerald-700 mt-1">
+                          {adminAnalytics.placedCount} ({adminAnalytics.placementRate}%)
+                        </p>
+                      </div>
+                      <div className="bg-white p-5 rounded-2xl border border-slate-200">
+                        <p className="text-xs font-bold uppercase text-slate-500">Highest / Avg CTC</p>
+                        <p className="text-2xl font-extrabold mt-1">
+                          {adminAnalytics.highestCtc} / {adminAnalytics.avgCtc} LPA
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="bg-white p-5 rounded-2xl border border-slate-200 space-y-4">
+                      <h2 className="text-base font-extrabold">Branch-Wise Placement Progress</h2>
+                      {adminAnalytics.branchBreakdown.map((b) => (
+                        <div key={b.branch} className="space-y-1">
+                          <div className="flex justify-between text-xs font-bold">
+                            <span>{b.branch} ({b.placed}/{b.total})</span>
+                            <span>{b.pct}%</span>
+                          </div>
+                          <div className="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div className="h-full bg-indigo-600" style={{ width: `${b.pct}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* ADMIN MANAGE DRIVES */}
+                {role === 'admin' && activeTab === 'drives' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h1 className="text-2xl font-extrabold">Manage Placement Drives</h1>
+                      <button
+                        onClick={() =>
+                          setDriveFormModal({
+                            mode: 'create',
+                            drive: {
+                              company: '',
+                              role: '',
+                              ctc: '8.0',
+                              location: 'Noida',
+                              bond: 'No Bond',
+                              minCgpa: '7.0',
+                              maxBacklogs: '0',
+                              allowedBranches: ['MCA', 'B.Tech CSE'],
+                              requiredSkills: ['Java', 'React.js'],
+                              deadline: '2027-01-15',
+                              driveDate: '2027-01-20',
+                              status: 'Open',
+                              description: 'Campus drive.',
+                              rounds: ['Aptitude', 'Technical', 'HR']
+                            }
+                          })
+                        }
+                        className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        + Post Drive
+                      </button>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                            <th className="p-3.5">Company</th>
+                            <th className="p-3.5">CTC</th>
+                            <th className="p-3.5">Cutoff</th>
+                            <th className="p-3.5">Status</th>
+                            <th className="p-3.5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {drives.map((d) => (
+                            <tr key={d.id}>
+                              <td className="p-3.5">
+                                <strong>{d.company}</strong>
+                                <div className="text-xs text-slate-500">{d.role}</div>
+                              </td>
+                              <td className="p-3.5 font-bold text-indigo-700">{d.ctc} LPA</td>
+                              <td className="p-3.5 text-xs">CGPA ≥ {d.minCgpa}</td>
+                              <td className="p-3.5">
+                                <button
+                                  onClick={() => handleToggleDriveStatus(d)}
+                                  className={`px-3 py-1 rounded-full text-xs font-bold ${
+                                    d.status === 'Open' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                                  }`}
+                                >
+                                  {d.status}
+                                </button>
+                              </td>
+                              <td className="p-3.5 text-right space-x-2">
+                                <button
+                                  onClick={() => setDriveFormModal({ mode: 'edit', drive: d })}
+                                  className="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold"
+                                >
+                                  Edit
+                                </button>
+                                <button
+                                  onClick={() => handleDeleteDrive(d)}
+                                  className="px-2.5 py-1 bg-rose-50 text-rose-600 rounded-lg text-xs font-bold"
+                                >
+                                  Delete
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* ADMIN APPLICANT PIPELINE */}
+                {role === 'admin' && activeTab === 'applicants' && (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
+                      <h1 className="text-2xl font-extrabold">Applicant Pipeline Manager</h1>
+                      <button
+                        onClick={() => handleExportCSV(enrichedAllApplications)}
+                        className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        Export Shortlist CSV
+                      </button>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                            <th className="p-3.5">Candidate</th>
+                            <th className="p-3.5">Company</th>
+                            <th className="p-3.5">Stage</th>
+                            <th className="p-3.5">Interview</th>
+                            <th className="p-3.5 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {enrichedAllApplications.map((app) => (
+                            <tr key={app.id}>
+                              <td className="p-3.5">
+                                <strong>{app.student.name}</strong>
+                                <div className="text-xs text-slate-500">{app.student.branch} • {app.student.cgpa} CGPA</div>
+                              </td>
+                              <td className="p-3.5 font-bold">{app.drive.company}</td>
+                              <td className="p-3.5">
+                                <select
+                                  value={app.status}
+                                  onChange={(e) => handleStageChange(app.id, e.target.value)}
+                                  className="px-2.5 py-1.5 rounded-xl text-xs font-bold border border-slate-300"
+                                >
+                                  {HIRING_STAGES.map((st) => (
+                                    <option key={st} value={st}>{st}</option>
+                                  ))}
+                                </select>
+                              </td>
+                              <td className="p-3.5 text-xs">{app.interviewDate || 'Not scheduled'}</td>
+                              <td className="p-3.5 text-right space-x-1.5">
+                                <button
+                                  onClick={() =>
+                                    setScheduleModalApp({
+                                      ...app,
+                                      interviewDate: app.interviewDate || '2026-12-27',
+                                      interviewTime: app.interviewTime || '11:00 AM',
+                                      interviewMode: app.interviewMode || 'Online (Google Meet)',
+                                      meetingLink: app.meetingLink || 'https://meet.google.com/placemate'
+                                    })
+                                  }
+                                  className="px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold"
+                                >
+                                  Schedule
+                                </button>
+                                <button
+                                  onClick={() => setInspectStudentModal(app.student)}
+                                  className="px-2.5 py-1 bg-slate-100 rounded-lg text-xs font-bold"
+                                >
+                                  Resume
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* ADMIN STUDENT DIRECTORY */}
+                {role === 'admin' && activeTab === 'students' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h1 className="text-2xl font-extrabold">Student Directory & Verification</h1>
+                      <button
+                        onClick={() => setNewStudentModal(true)}
+                        className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        + Add Student
+                      </button>
+                    </div>
+                    <div className="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+                      <table className="w-full text-left border-collapse text-sm">
+                        <thead>
+                          <tr className="bg-slate-50 border-b text-xs uppercase text-slate-500">
+                            <th className="p-3.5">Student</th>
+                            <th className="p-3.5">Branch / CGPA</th>
+                            <th className="p-3.5">Verification</th>
+                            <th className="p-3.5">Status</th>
+                            <th className="p-3.5 text-right">Resume</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y">
+                          {students.map((st) => (
+                            <tr key={st.id}>
+                              <td className="p-3.5">
+                                <strong>{st.name}</strong>
+                                <div className="text-xs text-slate-500">{st.rollNo}</div>
+                              </td>
+                              <td className="p-3.5 text-xs">{st.branch} • {st.cgpa} CGPA</td>
+                              <td className="p-3.5">
+                                <button
+                                  onClick={() => handleToggleStudentVerified(st.id)}
+                                  className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                                    st.verified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                                  }`}
+                                >
+                                  {st.verified ? 'Verified' : 'Unverified'}
+                                </button>
+                              </td>
+                              <td className="p-3.5 text-xs font-bold">{st.status}</td>
+                              <td className="p-3.5 text-right">
+                                <button
+                                  onClick={() => setInspectStudentModal(st)}
+                                  className="px-3 py-1 bg-slate-100 rounded-lg text-xs font-bold"
+                                >
+                                  Inspect
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                {/* NOTICES */}
+                {activeTab === 'notices' && (
+                  <div className="space-y-4">
+                    <div className="flex justify-between items-center">
+                      <h1 className="text-2xl font-extrabold">Placement Notice Board</h1>
+                      {role === 'admin' && (
+                        <button
+                          onClick={() => setNewNoticeModal(true)}
+                          className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                        >
+                          + Publish Notice
+                        </button>
+                      )}
+                    </div>
+                    {sortedNotices.map((n) => (
+                      <div key={n.id} className="bg-white p-5 rounded-2xl border border-slate-200 space-y-1.5">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-bold text-indigo-600">{n.tag} • {n.date}</span>
+                          {role === 'admin' && (
+                            <button onClick={() => handleDeleteNotice(n.id)} className="text-xs text-rose-600 font-bold">
+                              Delete
+                            </button>
+                          )}
+                        </div>
+                        <h3 className="font-extrabold text-base">{n.title}</h3>
+                        <p className="text-sm text-slate-600">{n.content}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </main>
+            </div>
+
+            {/* MODALS */}
+            {selectedDriveModal && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h2 className="text-xl font-extrabold">{selectedDriveModal.company}</h2>
+                      <p className="text-sm font-bold text-indigo-700">{selectedDriveModal.role} • {selectedDriveModal.ctc} LPA</p>
+                    </div>
+                    <button onClick={() => setSelectedDriveModal(null)} className="font-bold text-lg">×</button>
+                  </div>
+                  <p className="text-sm text-slate-600">{selectedDriveModal.description}</p>
+                  <div className="text-xs space-y-1">
+                    <strong>Rounds:</strong>
+                    {selectedDriveModal.rounds.map((r, i) => <div key={r}>{i + 1}. {r}</div>)}
+                  </div>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => setSelectedDriveModal(null)} className="px-4 py-2 bg-slate-100 text-xs font-bold rounded-xl">Close</button>
+                    {role === 'student' && evaluateEligibility(currentStudent, selectedDriveModal).eligible && (
+                      <button
+                        onClick={() => {
+                          handleApplyDrive(selectedDriveModal);
+                          setSelectedDriveModal(null);
+                        }}
+                        className="px-4 py-2 bg-indigo-600 text-white text-xs font-bold rounded-xl"
+                      >
+                        Apply Now
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {driveFormModal && (
+              <DriveEditorModal
+                mode={driveFormModal.mode}
+                initialDrive={driveFormModal.drive}
+                onClose={() => setDriveFormModal(null)}
+                onSave={handleSaveDriveForm}
+              />
+            )}
+
+            {scheduleModalApp && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-md w-full p-6">
+                  <h2 className="text-lg font-extrabold mb-3">Schedule Candidate Interview</h2>
+                  <form onSubmit={handleSaveInterviewSchedule} className="space-y-3 text-xs">
+                    <input
+                      type="date"
+                      required
+                      value={scheduleModalApp.interviewDate}
+                      onChange={(e) => setScheduleModalApp({ ...scheduleModalApp, interviewDate: e.target.value })}
+                      className="w-full px-3 py-2 border rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Time (e.g. 11:00 AM)"
+                      value={scheduleModalApp.interviewTime}
+                      onChange={(e) => setScheduleModalApp({ ...scheduleModalApp, interviewTime: e.target.value })}
+                      className="w-full px-3 py-2 border rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Mode / Venue"
+                      value={scheduleModalApp.interviewMode}
+                      onChange={(e) => setScheduleModalApp({ ...scheduleModalApp, interviewMode: e.target.value })}
+                      className="w-full px-3 py-2 border rounded-xl"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Meeting Link / Room"
+                      value={scheduleModalApp.meetingLink}
+                      onChange={(e) => setScheduleModalApp({ ...scheduleModalApp, meetingLink: e.target.value })}
+                      className="w-full px-3 py-2 border rounded-xl"
+                    />
+                    <div className="flex justify-end gap-2">
+                      <button type="button" onClick={() => setScheduleModalApp(null)} className="px-4 py-2 bg-slate-100 rounded-xl font-bold">Cancel</button>
+                      <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">Save</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            )}
+
+            {(resumePreviewModal || inspectStudentModal) && (
+              <ResumeModal
+                student={inspectStudentModal || currentStudent}
+                onClose={() => {
+                  setResumePreviewModal(false);
+                  setInspectStudentModal(null);
+                }}
+              />
+            )}
+
+            {offerLetterModalApp && (
+              <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+                <div className="bg-white rounded-2xl max-w-lg w-full p-7 border-2 border-emerald-500 space-y-4">
+                  <h2 className="text-lg font-extrabold text-emerald-700">PROVISIONAL CAMPUS OFFER LETTER</h2>
+                  <p className="text-sm text-slate-700">
+                    Congratulations <strong>{currentStudent.name}</strong>! You have been selected for{' '}
+                    <strong>{offerLetterModalApp.drive.role}</strong> at <strong>{offerLetterModalApp.drive.company}</strong> ({offerLetterModalApp.drive.ctc} LPA).
+                  </p>
+                  <div className="flex justify-end gap-2">
+                    <button onClick={() => window.print()} className="px-4 py-2 bg-emerald-600 text-white text-xs font-bold rounded-xl">Print</button>
+                    <button onClick={() => setOfferLetterModalApp(null)} className="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Close</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {newNoticeModal && <NoticeCreatorModal onClose={() => setNewNoticeModal(false)} onSave={handleCreateNotice} />}
+            {newStudentModal && <StudentCreatorModal onClose={() => setNewStudentModal(false)} onSave={handleAddStudentRecord} />}
+          </div>
+        );
+      }
+
+      function DriveEditorModal({ mode, initialDrive, onClose, onSave }) {
+        const [form, setForm] = useState({
+          ...initialDrive,
+          requiredSkillsText: (initialDrive.requiredSkills || []).join(', '),
+          roundsText: (initialDrive.rounds || []).join(', ')
+        });
+
+        const handleSubmit = (e) => {
+          e.preventDefault();
+          onSave({
+            ...form,
+            requiredSkills: form.requiredSkillsText.split(',').map((s) => s.trim()).filter(Boolean),
+            rounds: form.roundsText.split(',').map((r) => r.trim()).filter(Boolean)
+          });
+        };
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-lg w-full p-6 space-y-3">
+              <h2 className="text-lg font-extrabold">{mode === 'create' ? 'Post New Drive' : 'Edit Drive'}</h2>
+              <form onSubmit={handleSubmit} className="space-y-3 text-xs">
+                <input type="text" required placeholder="Company Name" value={form.company} onChange={(e) => setForm({ ...form, company: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <input type="text" required placeholder="Role" value={form.role} onChange={(e) => setForm({ ...form, role: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input type="number" step="0.1" required placeholder="CTC (LPA)" value={form.ctc} onChange={(e) => setForm({ ...form, ctc: e.target.value })} className="px-3 py-2 border rounded-xl" />
+                  <input type="number" step="0.1" required placeholder="Min CGPA" value={form.minCgpa} onChange={(e) => setForm({ ...form, minCgpa: e.target.value })} className="px-3 py-2 border rounded-xl" />
+                </div>
+                <textarea rows="2" placeholder="Description" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={onClose} className="px-4 py-2 bg-slate-100 rounded-xl font-bold">Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">Save Drive</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      function ResumeModal({ student, onClose }) {
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-xl w-full p-7 space-y-4 max-h-[90vh] overflow-y-auto">
+              <div className="flex justify-between border-b-2 border-slate-900 pb-3">
+                <div>
+                  <h2 className="text-2xl font-extrabold">{student.name}</h2>
+                  <p className="text-xs font-bold text-indigo-700">{student.branch} • Roll No: {student.rollNo}</p>
+                  <p className="text-xs text-slate-600">{student.email} | {student.phone}</p>
+                </div>
+                <div className="flex gap-2 items-start">
+                  <button onClick={() => window.print()} className="px-3 py-1.5 bg-indigo-600 text-white text-xs font-bold rounded-xl">Print PDF</button>
+                  <button onClick={onClose} className="px-2.5 py-1 bg-slate-100 rounded-lg font-bold">×</button>
+                </div>
+              </div>
+              <div className="text-xs space-y-3">
+                <div><strong>CGPA:</strong> {student.cgpa} / 10 | <strong>XII:</strong> {student.twelfthPercent}% | <strong>X:</strong> {student.tenthPercent}%</div>
+                <div><strong>Summary:</strong> {student.about}</div>
+                <div><strong>Skills:</strong> {student.skills.join(' • ')}</div>
+                <div>
+                  <strong>Projects:</strong>
+                  {(student.projects || []).map((p) => (
+                    <div key={p.id} className="mt-1">• <strong>{p.title}</strong> ({p.tech}): {p.desc}</div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      function NoticeCreatorModal({ onClose, onSave }) {
+        const [form, setForm] = useState({ title: '', tag: 'Urgent', pinned: true, content: '' });
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+              <h2 className="text-lg font-extrabold">Publish TPO Circular</h2>
+              <form onSubmit={(e) => { e.preventDefault(); onSave(form); }} className="space-y-3 text-xs">
+                <input type="text" required placeholder="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <textarea rows="3" required placeholder="Announcement details" value={form.content} onChange={(e) => setForm({ ...form, content: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={onClose} className="px-4 py-2 bg-slate-100 rounded-xl font-bold">Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">Publish</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      function StudentCreatorModal({ onClose, onSave }) {
+        const [form, setForm] = useState({
+          name: '',
+          rollNo: '202510116100088',
+          branch: 'MCA',
+          section: 'Section A',
+          batch: '2025–2027',
+          email: '',
+          phone: '+91 98700 11223',
+          cgpa: '8.25',
+          backlogs: '0',
+          skills: 'React.js, Java, SQL, JavaScript',
+          github: 'https://github.com/student',
+          linkedin: 'https://linkedin.com/in/student',
+          about: 'MCA candidate focused on full-stack software engineering.'
+        });
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl max-w-md w-full p-6 space-y-3">
+              <h2 className="text-lg font-extrabold">Register New Student</h2>
+              <form onSubmit={(e) => { e.preventDefault(); onSave(form); }} className="space-y-3 text-xs">
+                <input type="text" required placeholder="Full Name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <input type="text" required placeholder="Roll Number" value={form.rollNo} onChange={(e) => setForm({ ...form, rollNo: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <input type="email" required placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full px-3 py-2 border rounded-xl" />
+                <div className="grid grid-cols-2 gap-2">
+                  <select value={form.branch} onChange={(e) => setForm({ ...form, branch: e.target.value })} className="px-3 py-2 border rounded-xl">
+                    <option value="MCA">MCA</option>
+                    <option value="B.Tech CSE">B.Tech CSE</option>
+                  </select>
+                  <input type="number" step="0.01" required placeholder="CGPA" value={form.cgpa} onChange={(e) => setForm({ ...form, cgpa: e.target.value })} className="px-3 py-2 border rounded-xl" />
+                </div>
+                <div className="flex justify-end gap-2">
+                  <button type="button" onClick={onClose} className="px-4 py-2 bg-slate-100 rounded-xl font-bold">Cancel</button>
+                  <button type="submit" className="px-4 py-2 bg-indigo-600 text-white rounded-xl font-bold">Enroll</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      const root = ReactDOM.createRoot(document.getElementById('root'));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
